@@ -68,11 +68,11 @@ export function renderBlock(data: DesignData, locale: Locale): string {
   const c = locale.columns;
   for (const s of sections) {
     out.push(`## ${s.title}`, "");
-    out.push(`| ${c.skill} | ${c.about} | ${c.stars} | ${c.installs} |`, "| --- | --- | ---: | ---: |");
+    out.push(`| ${c.skill} | ${c.about} | ${c.stars} | ${c.installs} | ${c.popularity} |`, "| --- | --- | ---: | ---: | ---: |");
     for (const skill of s.skills) {
       const desc = skill.description[locale.code as Lang] ?? skill.description.en ?? "";
       const service = skill.service ? locale.service : "";
-      out.push(`| [${cell(skill.name)}](${skill.url}) | ${cell(desc + service)} | ${compact(skill.stars) ?? ""} | ${installsCell(skill)} |`);
+      out.push(`| [${cell(skill.name)}](${skill.url}) | ${cell(desc + service)} | ${compact(skill.stars) ?? ""} | ${installsCell(skill)} | ${skill.score == null ? "" : Math.round(skill.score)} |`);
     }
     out.push("");
   }
