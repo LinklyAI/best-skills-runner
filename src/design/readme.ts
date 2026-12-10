@@ -9,7 +9,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { LOCALES, type Locale } from "./locales.js";
-import type { DesignData, Lang } from "./types.js";
+import type { DesignData, DesignSkill, Lang } from "./types.js";
 
 const START = "<!-- LIST:START -->";
 const END = "<!-- LIST:END -->";
@@ -35,6 +35,21 @@ export function anchor(title: string): string {
     .replace(/\s/g, "-");
 }
 
+/** Table cell text: pipes escaped, line breaks flattened. */
+function cell(text: string): string {
+  return text.replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ").trim();
+}
+
+/** skills.sh installs; otherwise ClawHub or SkillHub, named, since counts are never added across registries. */
+function installsCell(skill: DesignSkill): string {
+  const sh = compact(skill.installs.skills_sh);
+  if (sh) return sh;
+  const ch = compact(skill.installs.clawhub);
+  if (ch) return `${ch} (ClawHub)`;
+  const shub = compact(skill.installs.skillhub);
+  return shub ? `${shub} (SkillHub)` : "";
+}
+
 export function renderBlock(data: DesignData, locale: Locale): string {
   const sections = data.lists
     .map((slug) => ({
@@ -50,18 +65,14 @@ export function renderBlock(data: DesignData, locale: Locale): string {
   out.push(`## ${locale.contents}`, "");
   for (const s of sections) out.push(`- [${s.title}](#${anchor(s.title)})`);
   out.push("");
+  const c = locale.columns;
   for (const s of sections) {
     out.push(`## ${s.title}`, "");
+    out.push(`| ${c.skill} | ${c.about} | ${c.stars} | ${c.installs} |`, "| --- | --- | ---: | ---: |");
     for (const skill of s.skills) {
-      const desc = skill.description[locale.code as Lang] ?? skill.description.en;
-      const metrics = locale.metrics({
-        stars: compact(skill.stars),
-        installs: compact(skill.installs.skills_sh),
-        clawhub: compact(skill.installs.clawhub),
-        skillhub: compact(skill.installs.skillhub),
-      });
+      const desc = skill.description[locale.code as Lang] ?? skill.description.en ?? "";
       const service = skill.service ? locale.service : "";
-      out.push(`- [${skill.name}](${skill.url}) - ${desc}${service}${metrics}`);
+      out.push(`| [${cell(skill.name)}](${skill.url}) | ${cell(desc + service)} | ${compact(skill.stars) ?? ""} | ${installsCell(skill)} |`);
     }
     out.push("");
   }

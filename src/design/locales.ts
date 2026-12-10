@@ -31,11 +31,10 @@ export interface Locale {
   titles: Record<ListSlug, string>;
   /** Note for a skill that needs an account with a hosted service; starts with a space where the language puts one between sentences. */
   service: string;
-  /** Metrics sentence appended to a description, including its final punctuation. */
-  metrics: (m: { stars?: string; installs?: string; clawhub?: string; skillhub?: string }) => string;
+  /** Table headings for each list. The installs column falls back to ClawHub or SkillHub counts, named after the number. */
+  columns: { skill: string; about: string; stars: string; installs: string };
 }
 
-const join = (parts: (string | undefined)[], sep: string) => parts.filter(Boolean).join(sep);
 
 const EN: Locale = {
   code: "en",
@@ -56,18 +55,7 @@ const EN: Locale = {
     "3d": "3D",
   },
   service: " Needs an account with a hosted service.",
-  metrics: (m) => {
-    const s = join(
-      [
-        m.stars && `${m.stars} stars`,
-        m.installs && `${m.installs} installs`,
-        !m.installs && m.clawhub ? `${m.clawhub} ClawHub downloads` : undefined,
-        !m.installs && !m.clawhub && m.skillhub ? `${m.skillhub} SkillHub installs` : undefined,
-      ],
-      ", ",
-    );
-    return s ? ` ${s.charAt(0).toUpperCase()}${s.slice(1)}.` : "";
-  },
+  columns: { skill: "Skill", about: "What it does", stars: "Stars", installs: "Installs" },
 };
 
 const ZH: Locale = {
@@ -89,18 +77,7 @@ const ZH: Locale = {
     "3d": "3D 与建模",
   },
   service: "需要第三方服务的账号。",
-  metrics: (m) => {
-    const s = join(
-      [
-        m.stars && `★ ${m.stars}`,
-        m.installs && `安装 ${m.installs}`,
-        !m.installs && m.clawhub ? `ClawHub 下载 ${m.clawhub}` : undefined,
-        !m.installs && !m.clawhub && m.skillhub ? `SkillHub 安装 ${m.skillhub}` : undefined,
-      ],
-      "，",
-    );
-    return s ? ` ${s}。` : "";
-  },
+  columns: { skill: "Skill", about: "用途", stars: "星数", installs: "安装量" },
 };
 
 const JA: Locale = {
@@ -122,18 +99,7 @@ const JA: Locale = {
     "3d": "3D とモデリング",
   },
   service: "外部サービスのアカウントが必要です。",
-  metrics: (m) => {
-    const s = join(
-      [
-        m.stars && `★ ${m.stars}`,
-        m.installs && `インストール ${m.installs}`,
-        !m.installs && m.clawhub ? `ClawHub ダウンロード ${m.clawhub}` : undefined,
-        !m.installs && !m.clawhub && m.skillhub ? `SkillHub インストール ${m.skillhub}` : undefined,
-      ],
-      "、",
-    );
-    return s ? ` ${s}。` : "";
-  },
+  columns: { skill: "スキル", about: "できること", stars: "スター", installs: "インストール" },
 };
 
 const ES: Locale = {
@@ -155,18 +121,7 @@ const ES: Locale = {
     "3d": "3D y modelado",
   },
   service: " Requiere una cuenta en un servicio externo.",
-  metrics: (m) => {
-    const s = join(
-      [
-        m.stars && `${m.stars} estrellas`,
-        m.installs && `${m.installs} instalaciones`,
-        !m.installs && m.clawhub ? `${m.clawhub} descargas en ClawHub` : undefined,
-        !m.installs && !m.clawhub && m.skillhub ? `${m.skillhub} instalaciones en SkillHub` : undefined,
-      ],
-      ", ",
-    );
-    return s ? ` ${s.charAt(0).toUpperCase()}${s.slice(1)}.` : "";
-  },
+  columns: { skill: "Skill", about: "Qué hace", stars: "Estrellas", installs: "Instalaciones" },
 };
 
 const FR: Locale = {
@@ -188,18 +143,7 @@ const FR: Locale = {
     "3d": "3D et modélisation",
   },
   service: " Nécessite un compte sur un service externe.",
-  metrics: (m) => {
-    const s = join(
-      [
-        m.stars && `${m.stars} étoiles`,
-        m.installs && `${m.installs} installations`,
-        !m.installs && m.clawhub ? `${m.clawhub} téléchargements sur ClawHub` : undefined,
-        !m.installs && !m.clawhub && m.skillhub ? `${m.skillhub} installations sur SkillHub` : undefined,
-      ],
-      ", ",
-    );
-    return s ? ` ${s.charAt(0).toUpperCase()}${s.slice(1)}.` : "";
-  },
+  columns: { skill: "Skill", about: "Ce qu’il fait", stars: "Étoiles", installs: "Installations" },
 };
 
 const RU: Locale = {
@@ -221,18 +165,7 @@ const RU: Locale = {
     "3d": "3D и моделирование",
   },
   service: " Нужен аккаунт во внешнем сервисе.",
-  metrics: (m) => {
-    const s = join(
-      [
-        m.stars && `★ ${m.stars}`,
-        m.installs && `установок: ${m.installs}`,
-        !m.installs && m.clawhub ? `загрузок в ClawHub: ${m.clawhub}` : undefined,
-        !m.installs && !m.clawhub && m.skillhub ? `установок в SkillHub: ${m.skillhub}` : undefined,
-      ],
-      ", ",
-    );
-    return s ? ` ${s.charAt(0).toUpperCase()}${s.slice(1)}.` : "";
-  },
+  columns: { skill: "Навык", about: "Что делает", stars: "Звёзды", installs: "Установки" },
 };
 
 export const LOCALES: readonly Locale[] = [EN, ZH, JA, ES, FR, RU];

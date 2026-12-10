@@ -31,20 +31,30 @@ const data: DesignData = {
 test("renderBlock orders by score, skips empty lists and entries without a link", () => {
   const en = renderBlock(data, LOCALES[0]!);
   assert.ok(en.indexOf("[high]") < en.indexOf("[low]"));
-  assert.ok(en.includes("- [high](https://github.com/a/b) - High one. 2k stars, 5k installs."));
+  assert.ok(en.includes("| Skill | What it does | Stars | Installs |"));
+  assert.ok(en.includes("| [high](https://github.com/a/b) | High one. | 2k | 5k |"));
   assert.ok(!en.includes("nourl"));
   assert.ok(!en.includes("## Slides"));
 });
 
 test("renderBlock falls back to English when a translation is missing", () => {
   const zh = renderBlock(data, LOCALES.find((l) => l.code === "zh")!);
-  assert.ok(zh.includes("高的。 ★ 2k，安装 5k。"));
-  assert.ok(zh.includes("Low one. ★ 10。"));
+  assert.ok(zh.includes("| [high](https://github.com/a/b) | 高的。 | 2k | 5k |"));
+  assert.ok(zh.includes("| [low](https://github.com/a/b) | Low one. | 10 |  |"));
 });
 
 test("renderBlock notes skills that need a hosted service", () => {
   const withService: DesignData = { ...data, skills: data.skills.map((s) => (s.name === "low" ? { ...s, service: true } : s)) };
   const en = renderBlock(withService, LOCALES[0]!);
-  assert.ok(en.includes("- [low](https://github.com/a/b) - Low one. Needs an account with a hosted service. 10 stars."));
-  assert.ok(en.includes("- [high](https://github.com/a/b) - High one. 2k stars, 5k installs."));
+  assert.ok(en.includes("| [low](https://github.com/a/b) | Low one. Needs an account with a hosted service. | 10 |  |"));
+  assert.ok(en.includes("| [high](https://github.com/a/b) | High one. | 2k | 5k |"));
+});
+
+test("renderBlock escapes pipes and names the registry of non-skills.sh counts", () => {
+  const odd: DesignData = {
+    ...data,
+    skills: [{ ...data.skills[0]!, description: { en: "A | B." }, installs: { clawhub: 12_000 } }],
+  };
+  const en = renderBlock(odd, LOCALES[0]!);
+  assert.ok(en.includes("| A \\| B. | 10 | 12k (ClawHub) |"));
 });
