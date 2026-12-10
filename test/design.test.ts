@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { LOCALES } from "../src/design/locales.js";
+import { anchor, compact, renderBlock } from "../src/design/readme.js";
+import type { DesignData } from "../src/design/types.js";
+
+test("compact formats counts", () => {
+  assert.equal(compact(undefined), undefined);
+  assert.equal(compact(0), undefined);
+  assert.equal(compact(369), "369");
+  assert.equal(compact(95_935), "95.9k");
+  assert.equal(compact(124_848), "125k");
+  assert.equal(compact(1_234_512), "1.2M");
+});
+
+test("anchor matches GitHub heading ids", () => {
+  assert.equal(anchor("Websites & Frontend UI"), "websites--frontend-ui");
+  assert.equal(anchor("图片、海报与 Logo"), "图片海报与-logo");
+});
+
+const data: DesignData = {
+  updated: "2026-12-10",
+  lists: ["frontend", "slides"],
+  skills: [
+    { id: "a/b/low", name: "low", url: "https://github.com/a/b", repo: null, install: null, description: { en: "Low one." }, lists: ["frontend"], primary: "frontend", stars: 10, installs: {}, updated: null, license: null, official: false, images: [], demo: null, score: 10 },
+    { id: "a/b/high", name: "high", url: "https://github.com/a/b", repo: null, install: null, description: { en: "High one.", zh: "高的。" }, lists: ["frontend"], primary: "frontend", stars: 2000, installs: { skills_sh: 5000 }, updated: null, license: null, official: false, images: [], demo: null, score: 90 },
+    { id: "x", name: "nourl", url: null, repo: null, install: null, description: { en: "Hidden." }, lists: ["slides"], primary: "slides", stars: null, installs: {}, updated: null, license: null, official: false, images: [], demo: null, score: 50 },
+  ],
+};
+
+test("renderBlock orders by score, skips empty lists and entries without a link", () => {
+  const en = renderBlock(data, LOCALES[0]!);
+  assert.ok(en.indexOf("[high]") < en.indexOf("[low]"));
+  assert.ok(en.includes("- [high](https://github.com/a/b) - High one. 2k stars, 5k installs."));
+  assert.ok(!en.includes("nourl"));
+  assert.ok(!en.includes("## Slides"));
+});
+
+test("renderBlock falls back to English when a translation is missing", () => {
+  const zh = renderBlock(data, LOCALES.find((l) => l.code === "zh")!);
+  assert.ok(zh.includes("高的。 ★ 2k，安装 5k。"));
+  assert.ok(zh.includes("Low one. ★ 10。"));
+});

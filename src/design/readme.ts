@@ -1,0 +1,98 @@
+/**
+ * Renders the generated block of every awesome-ai-design-skills README from
+ * data/skills.json. Only the text between the LIST markers is replaced, so the
+ * hand-written prose around it is never touched.
+ *
+ * Usage: tsx src/design/readme.ts <path-to-awesome-repo>
+ */
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { LOCALES, type Locale } from "./locales.js";
+import type { DesignData, Lang } from "./types.js";
+
+const START = "<!-- LIST:START -->";
+const END = "<!-- LIST:END -->";
+
+/** 1234 -> "1.2k", 1234567 -> "1.2M". */
+export function compact(n: number | null | undefined): string | undefined {
+  if (n == null || n <= 0) return undefined;
+  if (n < 1000) return String(n);
+  if (n < 1_000_000) return `${trim(n / 1000)}k`;
+  return `${trim(n / 1_000_000)}M`;
+}
+
+function trim(x: number): string {
+  return x >= 100 ? String(Math.round(x)) : x.toFixed(1).replace(/\.0$/, "");
+}
+
+/** GitHub's heading anchor: lower-case, punctuation dropped, spaces to hyphens. */
+export function anchor(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, "")
+    .trim()
+    .replace(/\s/g, "-");
+}
+
+export function renderBlock(data: DesignData, locale: Locale): string {
+  const sections = data.lists
+    .map((slug) => ({
+      slug,
+      title: locale.titles[slug],
+      skills: data.skills
+        .filter((s) => s.primary === slug && s.url)
+        .sort((a, b) => (b.score ?? 0) - (a.score ?? 0)),
+    }))
+    .filter((s) => s.skills.length > 0);
+
+  const out: string[] = [];
+  out.push(`## ${locale.contents}`, "");
+  for (const s of sections) out.push(`- [${s.title}](#${anchor(s.title)})`);
+  out.push("");
+  for (const s of sections) {
+    out.push(`## ${s.title}`, "");
+    for (const skill of s.skills) {
+      const desc = skill.description[locale.code as Lang] ?? skill.description.en;
+      const metrics = locale.metrics({
+        stars: compact(skill.stars),
+        installs: compact(skill.installs.skills_sh),
+        clawhub: compact(skill.installs.clawhub),
+        skillhub: compact(skill.installs.skillhub),
+      });
+      out.push(`- [${skill.name}](${skill.url}) - ${desc}${metrics}`);
+    }
+    out.push("");
+  }
+  out.push(`<sub>${locale.lastUpdated(data.updated)}</sub>`);
+  return `${START}\n${out.join("\n")}\n${END}`;
+}
+
+export function renderReadmes(repoDir: string): string[] {
+  const data = JSON.parse(readFileSync(join(repoDir, "data/skills.json"), "utf8")) as DesignData;
+  const written: string[] = [];
+  for (const locale of LOCALES) {
+    const file = join(repoDir, locale.file);
+    if (!existsSync(file)) {
+      console.warn(`[design] skip ${locale.code}: ${locale.file} not found`);
+      continue;
+    }
+    const text = readFileSync(file, "utf8");
+    const a = text.indexOf(START);
+    const b = text.indexOf(END);
+    if (a < 0 || b < a) throw new Error(`${locale.file}: LIST markers missing or out of order`);
+    const next = text.slice(0, a) + renderBlock(data, locale) + text.slice(b + END.length);
+    if (next !== text) writeFileSync(file, next);
+    written.push(locale.file);
+  }
+  return written;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  const dir = process.argv[2];
+  if (!dir) {
+    console.error("usage: tsx src/design/readme.ts <path-to-awesome-repo>");
+    process.exit(2);
+  }
+  console.log(`[design] rendered ${renderReadmes(dir).join(", ")}`);
+}

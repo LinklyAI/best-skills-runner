@@ -1,0 +1,86 @@
+# Weekly update of LinklyAI/awesome-ai-design-skills: search the registries for design
+# skills, refresh installs and stars, judge new skills, translate descriptions, then
+# push the data and READMEs to that repo.
+#
+# The workflow lives here rather than in the list repo, which carries no CI of its own.
+# Writing to another repository needs a token: AWESOME_DESIGN_PUSH_TOKEN is a
+# fine-grained token limited to contents:write on that one repository.
+#
+# Monday 02:41 UTC: off the hour, because scheduled runs are often delayed at the top
+# of an hour; a delay of a few hours does not matter for a weekly update.
+name: design-weekly
+
+on:
+  schedule:
+    - cron: "41 2 * * 1"
+  workflow_dispatch:
+    inputs:
+      no_push:
+        description: "Run and validate, but do not push."
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: design-weekly
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Checkout list repo
+        uses: actions/checkout@v5
+        with:
+          repository: LinklyAI/awesome-ai-design-skills
+          token: ${{ secrets.AWESOME_DESIGN_PUSH_TOKEN }}
+          path: awesome
+
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Run pipeline
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # reads public repo stars and SKILL.md files
+          LLM_API_BASE: ${{ secrets.LLM_API_BASE }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+        run: |
+          set -o pipefail
+          pnpm design --repo awesome --summary "$RUNNER_TEMP/summary.md" 2>&1 | tee "$RUNNER_TEMP/run.log"
+
+      - name: Commit and push
+        if: ${{ !inputs.no_push }}
+        working-directory: awesome
+        run: |
+          git config user.name  "Linkly AI"
+          git config user.email "150816584+linkly-ai@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -q -F "$RUNNER_TEMP/summary.md"
+          git push
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo '### design-weekly — ${{ job.status }}'
+            echo '```'
+            cat "$RUNNER_TEMP/summary.md" 2>/dev/null || echo '(no summary)'
+            echo
+            grep -E '\] (ERROR|WARN) ' "$RUNNER_TEMP/run.log" 2>/dev/null | cut -c1-300 | head -40 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
