@@ -41,3 +41,10 @@ test("renderBlock falls back to English when a translation is missing", () => {
   assert.ok(zh.includes("高的。 ★ 2k，安装 5k。"));
   assert.ok(zh.includes("Low one. ★ 10。"));
 });
+
+test("renderBlock notes skills that need a hosted service", () => {
+  const withService: DesignData = { ...data, skills: data.skills.map((s) => (s.name === "low" ? { ...s, service: true } : s)) };
+  const en = renderBlock(withService, LOCALES[0]!);
+  assert.ok(en.includes("- [low](https://github.com/a/b) - Low one. Needs an account with a hosted service. 10 stars."));
+  assert.ok(en.includes("- [high](https://github.com/a/b) - High one. 2k stars, 5k installs."));
+});

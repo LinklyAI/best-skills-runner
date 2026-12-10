@@ -21,10 +21,10 @@ const APP_HEADERS = {
 const SYSTEM = `You write one-line descriptions for an awesome list of AI agent design skills. Return JSON only.
 
 Rules for every sentence:
-- One sentence, at most 150 characters (Chinese and Japanese: at most 60 characters), ending with a full stop.
+- One sentence ending with a full stop. A new English sentence is at most 150 characters; when an English sentence is given, translate it as it is, whatever its length.
 - Say what the skill makes or improves. Start with a verb or a noun phrase, not with the skill's name.
 - Plain and neutral: no hype, no marketing words, no emoji, no install counts or stars.
-- Keep product names, file names and code as they are.
+- Keep product names, people's names, file names and code in their original Latin spelling; do not transliterate them.
 - Translations are natural in each language, not word for word.
 
 Return exactly: {"en":"","zh":"","ja":"","es":"","fr":"","ru":""}`;
@@ -68,7 +68,7 @@ export function textClient(): TextClient | null {
           body: JSON.stringify({
             model,
             temperature: 0.2,
-            max_tokens: 1200,
+            max_tokens: 2000,
             messages: [
               { role: "system", content: SYSTEM },
               { role: "user", content: user },
@@ -78,7 +78,13 @@ export function textClient(): TextClient | null {
         });
         if (!res.ok) throw new Error(await describeHttpError(res));
         const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
-        const all = parse(data.choices?.[0]?.message?.content ?? "");
+        const reply = data.choices?.[0]?.message?.content ?? "";
+        let all: Record<Lang, string>;
+        try {
+          all = parse(reply);
+        } catch (err) {
+          throw new Error(`${String(err)}; reply starts: ${reply.slice(0, 160).replace(/\s+/g, " ")}`);
+        }
         // Never overwrite a sentence that already exists.
         const out: Partial<Record<Lang, string>> = {};
         for (const lang of LANGS) if (!existing[lang]) out[lang] = all[lang];

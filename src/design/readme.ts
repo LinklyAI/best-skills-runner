@@ -60,7 +60,8 @@ export function renderBlock(data: DesignData, locale: Locale): string {
         clawhub: compact(skill.installs.clawhub),
         skillhub: compact(skill.installs.skillhub),
       });
-      out.push(`- [${skill.name}](${skill.url}) - ${desc}${metrics}`);
+      const service = skill.service ? locale.service : "";
+      out.push(`- [${skill.name}](${skill.url}) - ${desc}${service}${metrics}`);
     }
     out.push("");
   }

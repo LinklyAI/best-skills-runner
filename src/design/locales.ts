@@ -29,6 +29,8 @@ export interface Locale {
   contents: string;
   lastUpdated: (date: string) => string;
   titles: Record<ListSlug, string>;
+  /** Note for a skill that needs an account with a hosted service; starts with a space where the language puts one between sentences. */
+  service: string;
   /** Metrics sentence appended to a description, including its final punctuation. */
   metrics: (m: { stars?: string; installs?: string; clawhub?: string; skillhub?: string }) => string;
 }
@@ -53,6 +55,7 @@ const EN: Locale = {
     dataviz: "Charts & Data Visualization",
     "3d": "3D",
   },
+  service: " Needs an account with a hosted service.",
   metrics: (m) => {
     const s = join(
       [
@@ -85,6 +88,7 @@ const ZH: Locale = {
     dataviz: "图表与数据可视化",
     "3d": "3D 与建模",
   },
+  service: "需要第三方服务的账号。",
   metrics: (m) => {
     const s = join(
       [
@@ -117,6 +121,7 @@ const JA: Locale = {
     dataviz: "グラフとデータ可視化",
     "3d": "3D とモデリング",
   },
+  service: "外部サービスのアカウントが必要です。",
   metrics: (m) => {
     const s = join(
       [
@@ -149,6 +154,7 @@ const ES: Locale = {
     dataviz: "Gráficos y visualización de datos",
     "3d": "3D y modelado",
   },
+  service: " Requiere una cuenta en un servicio externo.",
   metrics: (m) => {
     const s = join(
       [
@@ -181,6 +187,7 @@ const FR: Locale = {
     dataviz: "Graphiques et visualisation de données",
     "3d": "3D et modélisation",
   },
+  service: " Nécessite un compte sur un service externe.",
   metrics: (m) => {
     const s = join(
       [
@@ -213,6 +220,7 @@ const RU: Locale = {
     dataviz: "Графики и визуализация данных",
     "3d": "3D и моделирование",
   },
+  service: " Нужен аккаунт во внешнем сервисе.",
   metrics: (m) => {
     const s = join(
       [

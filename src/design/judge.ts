@@ -4,9 +4,11 @@ import type { ListSlug } from "./locales.js";
 import type { Judgement } from "./types.js";
 
 /**
- * jev questions for a candidate design skill. One request per skill, three questions:
- * is it a design skill, which list does it belong to, is it only a wrapper around a
- * paid generation API.
+ * jev questions for a candidate design skill. One request per skill, four questions:
+ * does it make or improve something visual, does it work through a hosted service (a
+ * note on the list, not a reason to leave it out), does it only operate an office app's
+ * documents, which list does it belong to. The wording and the thresholds in main.ts were
+ * calibrated together against a hand-labelled sample; change them together.
  */
 
 export const LIST_CRITERIA: Record<ListSlug, string> = {
@@ -23,23 +25,38 @@ export const LIST_CRITERIA: Record<ListSlug, string> = {
   "3d": "3D: three.js/WebGL scenes, Blender, CAD, 3D models.",
 };
 
+// Bump when the questions change, so earlier verdicts are judged again.
+export const JUDGE_PROMPT = 4;
+
 const QUESTIONS: Record<string, JevQuestion> = {
-  design: {
+  fit: {
     type: "noul",
     instructions:
-      "Read the skill. Is its main job to make what an AI agent produces look better visually — web pages, UI, slides, diagrams, images, motion, video, 3D or a design system?",
+      "Read the skill. Is its main job to help an AI agent make or improve something people look at: web or app UI, slides, diagrams, charts, images, illustrations, logos, animation, video, 3D scenes or CAD models, or a design system? Skills built around a tool, library or file format for making these (for example a video framework, an animation library, a slide format, a diagram tool or a 3D tool) count when the output is the visual itself.",
     criteria: {
-      true: "Yes: the skill is mainly about visual design quality, layout, style or visual output of a design artifact.",
-      false: "No: it is mainly about code, data, writing, text tone, testing, deployment, or general productivity, even if it touches UI.",
+      true: "Yes: the skill's output is a visual artifact, or it reviews, styles or improves one.",
+      false:
+        "No: it is mainly about backend code, data, infrastructure, monitoring, writing, research, filling existing templates with data, documents where the look does not matter, file conversion, general productivity, or developer tooling around UI code (component previews, API deprecation checks, pull-request summaries), even if it mentions UI.",
     },
   },
   wrapper: {
     type: "noul",
     instructions:
-      "Does this skill mainly forward prompts to a third-party paid image, video or website generation API or CLI, with little design guidance of its own?",
+      "Is this skill mainly a client for one vendor's hosted service or app (an image, video, avatar, design or website generator, or an office app such as an online slides or docs editor, reached through that vendor's API, CLI or MCP server, usually with an API key or sign-in), so that most of its text covers setup, commands and parameters rather than how to make the result look good?",
     criteria: {
-      true: "Yes: it is mostly a client for one vendor's generation service.",
-      false: "No: it carries its own design rules, references, workflow or checks.",
+      true: "Yes: the vendor's service produces the result; take away the service and the skill cannot make anything, however much design vocabulary it uses in prompts.",
+      false:
+        "No: the agent makes the artifact itself, or the skill carries substantial design rules, styles, layouts or review steps of its own even if it calls a generator.",
+    },
+  },
+  office: {
+    type: "noul",
+    instructions:
+      "Is this skill mainly about operating an office or productivity app's documents through its API, CLI or MCP server (creating, reading, editing, sharing or deleting slides, docs, sheets or pages in an online editor), with no guidance of its own on how they should look?",
+    criteria: {
+      true: "Yes: it covers commands, permissions and file operations in that app; how the result looks is left to defaults.",
+      false:
+        "No: it makes or styles the visual itself, or carries layout, style or review guidance, even if it publishes or stores the result in an app or service.",
     },
   },
   list: {
@@ -62,8 +79,10 @@ export async function judgeSkill(
   return {
     model: r.model,
     hash: input.hash,
-    design: noulOf(r.answers.design) ?? 0,
+    prompt: JUDGE_PROMPT,
+    fit: noulOf(r.answers.fit) ?? 0,
     wrapper: noulOf(r.answers.wrapper) ?? 0,
+    office: noulOf(r.answers.office) ?? 0,
     list: slug,
     at: new Date().toISOString().slice(0, 10),
   };

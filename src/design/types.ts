@@ -20,10 +20,16 @@ export interface Judgement {
   model: string;
   /** sha256 of the SKILL.md that was judged; a new hash means a new judgement. */
   hash: string;
-  /** P(the skill's main job is the visual quality of what an agent produces). */
-  design: number;
-  /** P(the skill only forwards prompts to a third-party generation API). */
+  /** Version of the questions in judge.ts; a different version means a new judgement. */
+  prompt?: number;
+  /** P(the skill's main job is making or improving something people look at). */
+  fit?: number;
+  /** Older question (prompt 1): P(the skill is mainly about visual design quality). */
+  design?: number;
+  /** P(the skill mainly works through one vendor's hosted service). Shown as a note, never a reason to leave a skill out. */
   wrapper: number;
+  /** P(the skill only operates an office app's documents through its API). */
+  office?: number;
   list: ListSlug;
   at: string;
 }
@@ -48,6 +54,8 @@ export interface DesignSkill {
   demo: string | null;
   score: number | null;
   judged?: Judgement;
+  /** Needs an account with a hosted service; the READMEs say so next to the entry. */
+  service?: boolean;
 }
 
 export interface DesignData {

@@ -30,6 +30,8 @@ export interface SkillsShHit {
   repo: string;
   skill: string;
   installs: number;
+  /** Best position across all queries (0 = first result); lower means more on topic. */
+  rank: number;
 }
 
 export interface ClawHubHit {
@@ -38,6 +40,7 @@ export interface ClawHubHit {
   name: string;
   summary: string;
   downloads: number;
+  rank: number;
 }
 
 interface SkillsShSearch {
@@ -53,11 +56,12 @@ const RETRY = { retries: 3, retryDelayMs: 2_000, retryBackoffWithJitter: true } 
 export async function searchSkillsSh(query: string): Promise<SkillsShHit[]> {
   const url = `https://skills.sh/api/search?q=${encodeURIComponent(query)}&limit=100`;
   const d = await fetchJson<SkillsShSearch>(url, RETRY);
-  return (d.skills ?? []).map((s) => ({
+  return (d.skills ?? []).map((s, rank) => ({
     id: s.id,
     repo: s.source,
     skill: s.skillId ?? s.name,
     installs: s.installs ?? 0,
+    rank,
   }));
 }
 
@@ -66,7 +70,8 @@ export async function searchClawHub(query: string): Promise<ClawHubHit[]> {
   const d = await fetchJson<ClawHubSearch>(url, RETRY);
   return (d.results ?? [])
     .filter((r) => r.ownerHandle)
-    .map((r) => ({
+    .map((r, rank) => ({
+      rank,
       owner: r.ownerHandle as string,
       slug: r.slug,
       name: r.displayName ?? r.slug,
@@ -85,7 +90,7 @@ export async function collectHits(queries: readonly string[] = QUERIES): Promise
       for (const h of await searchSkillsSh(q)) {
         const key = h.id.toLowerCase();
         const prev = skillsSh.get(key);
-        if (!prev || h.installs > prev.installs) skillsSh.set(key, h);
+        skillsSh.set(key, prev ? { ...h, installs: Math.max(h.installs, prev.installs), rank: Math.min(h.rank, prev.rank) } : h);
       }
     } catch (err) {
       failed++;
@@ -95,7 +100,7 @@ export async function collectHits(queries: readonly string[] = QUERIES): Promise
       for (const h of await searchClawHub(q)) {
         const key = `${h.owner}/${h.slug}`.toLowerCase();
         const prev = clawhub.get(key);
-        if (!prev || h.downloads > prev.downloads) clawhub.set(key, h);
+        clawhub.set(key, prev ? { ...h, downloads: Math.max(h.downloads, prev.downloads), rank: Math.min(h.rank, prev.rank) } : h);
       }
     } catch (err) {
       failed++;
