@@ -66,7 +66,8 @@ export interface DesignData {
 
 /** A skill the weekly search found that is not (yet) on the list. */
 export interface Candidate extends DesignSkill {
-  status: "candidate" | "rejected";
+  /** "excluded" is set by hand after review: the pipeline never judges or lists the skill again. */
+  status: "candidate" | "rejected" | "excluded";
   /** Why it is not listed, in a few words. */
   reason: string;
   first_seen: string;

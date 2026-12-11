@@ -276,6 +276,7 @@ async function main(): Promise<void> {
   const work: Work[] = [];
   for (const f of onTopic) {
     let c = candById.get(f.key);
+    if (c?.status === "excluded") continue;
     // Without jev nothing can be judged, so unknown skills are skipped.
     if (!c && !jev) continue;
     const isNew = !c;
