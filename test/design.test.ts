@@ -31,7 +31,7 @@ const data: DesignData = {
 test("renderBlock orders by score, skips empty lists and entries without a link", () => {
   const en = renderBlock(data, LOCALES[0]!);
   assert.ok(en.indexOf("[high]") < en.indexOf("[low]"));
-  assert.ok(en.includes("| Skill | What it does | Stars | Installs | Popularity |"));
+  assert.ok(en.includes("| Skill | What it does | Stars | Installs | Popularity | Preview |"));
   assert.ok(en.includes("| [high](https://github.com/a/b) | High one. | 2k | 5k | 90 |"));
   assert.ok(!en.includes("nourl"));
   assert.ok(!en.includes("## Slides"));
@@ -57,4 +57,19 @@ test("renderBlock escapes pipes and names the registry of non-skills.sh counts",
   };
   const en = renderBlock(odd, LOCALES[0]!);
   assert.ok(en.includes("| A \\| B. | 10 | 12k (ClawHub) | 10 |"));
+});
+
+test("each locale links to the published preview and leaves unpublished entries blank", () => {
+  const preview = "https://ai-design-skills.linklyai.page/apple/ui-ux-pro-max";
+  const skills = [
+    { ...data.skills[0]!, demo: "https://example.com/demo" },
+    { ...data.skills[1]!, name: "ui-ux-pro-max", preview },
+  ];
+  for (const locale of LOCALES) {
+    const rows = renderBlock({ ...data, skills }, locale).split("\n").filter((line) => line.startsWith("|"));
+    assert.ok(rows[0]?.endsWith(`| ${locale.columns.preview} |`));
+    assert.equal(rows[1], "| --- | --- | ---: | ---: | ---: | --- |");
+    assert.ok(rows[2]?.endsWith(`| [${locale.viewPreview}](${preview}) |`));
+    assert.ok(rows[3]?.endsWith("| 10 |  |"));
+  }
 });

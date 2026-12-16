@@ -52,6 +52,8 @@ export interface DesignSkill {
   official: boolean;
   images: string[];
   demo: string | null;
+  /** Published gallery detail page, independent of the upstream demo. */
+  preview?: string;
   score: number | null;
   judged?: Judgement;
   /** Needs an account with a hosted service; the READMEs say so next to the entry. */

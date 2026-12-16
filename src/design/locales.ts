@@ -32,7 +32,8 @@ export interface Locale {
   /** Note for a skill that needs an account with a hosted service; starts with a space where the language puts one between sentences. */
   service: string;
   /** Table headings for each list. The installs column falls back to ClawHub or SkillHub counts, named after the number. */
-  columns: { skill: string; about: string; stars: string; installs: string; popularity: string };
+  columns: { skill: string; about: string; stars: string; installs: string; popularity: string; preview: string };
+  viewPreview: string;
 }
 
 
@@ -55,7 +56,8 @@ const EN: Locale = {
     "3d": "3D",
   },
   service: " Needs an account with a hosted service.",
-  columns: { skill: "Skill", about: "What it does", stars: "Stars", installs: "Installs", popularity: "Popularity" },
+  columns: { skill: "Skill", about: "What it does", stars: "Stars", installs: "Installs", popularity: "Popularity", preview: "Preview" },
+  viewPreview: "View",
 };
 
 const ZH: Locale = {
@@ -77,7 +79,8 @@ const ZH: Locale = {
     "3d": "3D 与建模",
   },
   service: "需要第三方服务的账号。",
-  columns: { skill: "Skill", about: "用途", stars: "星数", installs: "安装量", popularity: "热度值" },
+  columns: { skill: "Skill", about: "用途", stars: "星数", installs: "安装量", popularity: "热度值", preview: "预览" },
+  viewPreview: "查看",
 };
 
 const JA: Locale = {
@@ -99,7 +102,8 @@ const JA: Locale = {
     "3d": "3D とモデリング",
   },
   service: "外部サービスのアカウントが必要です。",
-  columns: { skill: "スキル", about: "できること", stars: "スター", installs: "インストール", popularity: "人気度" },
+  columns: { skill: "スキル", about: "できること", stars: "スター", installs: "インストール", popularity: "人気度", preview: "プレビュー" },
+  viewPreview: "見る",
 };
 
 const ES: Locale = {
@@ -121,7 +125,8 @@ const ES: Locale = {
     "3d": "3D y modelado",
   },
   service: " Requiere una cuenta en un servicio externo.",
-  columns: { skill: "Skill", about: "Qué hace", stars: "Estrellas", installs: "Instalaciones", popularity: "Popularidad" },
+  columns: { skill: "Skill", about: "Qué hace", stars: "Estrellas", installs: "Instalaciones", popularity: "Popularidad", preview: "Vista previa" },
+  viewPreview: "Ver",
 };
 
 const FR: Locale = {
@@ -143,7 +148,8 @@ const FR: Locale = {
     "3d": "3D et modélisation",
   },
   service: " Nécessite un compte sur un service externe.",
-  columns: { skill: "Skill", about: "Ce qu’il fait", stars: "Étoiles", installs: "Installations", popularity: "Popularité" },
+  columns: { skill: "Skill", about: "Ce qu’il fait", stars: "Étoiles", installs: "Installations", popularity: "Popularité", preview: "Aperçu" },
+  viewPreview: "Voir",
 };
 
 const RU: Locale = {
@@ -165,7 +171,8 @@ const RU: Locale = {
     "3d": "3D и моделирование",
   },
   service: " Нужен аккаунт во внешнем сервисе.",
-  columns: { skill: "Навык", about: "Что делает", stars: "Звёзды", installs: "Установки", popularity: "Популярность" },
+  columns: { skill: "Навык", about: "Что делает", stars: "Звёзды", installs: "Установки", popularity: "Популярность", preview: "Просмотр" },
+  viewPreview: "Открыть",
 };
 
 export const LOCALES: readonly Locale[] = [EN, ZH, JA, ES, FR, RU];
