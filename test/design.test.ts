@@ -59,7 +59,7 @@ test("renderBlock escapes pipes and names the registry of non-skills.sh counts",
   assert.ok(en.includes("| A \\| B. | 10 | 12k (ClawHub) | 10 |"));
 });
 
-test("each locale links to the published preview and leaves unpublished entries blank", () => {
+test("each locale links to its translated preview and leaves unpublished entries blank", () => {
   const preview = "https://ai-design-skills.linklyai.page/apple/ui-ux-pro-max";
   const skills = [
     { ...data.skills[0]!, demo: "https://example.com/demo" },
@@ -69,7 +69,9 @@ test("each locale links to the published preview and leaves unpublished entries 
     const rows = renderBlock({ ...data, skills }, locale).split("\n").filter((line) => line.startsWith("|"));
     assert.ok(rows[0]?.endsWith(`| ${locale.columns.preview} |`));
     assert.equal(rows[1], "| --- | --- | ---: | ---: | ---: | --- |");
-    assert.ok(rows[2]?.endsWith(`| [${locale.viewPreview}](${preview}) |`));
+    const prefixes: Record<string, string> = { en: "", zh: "zh-cn/", ja: "ja/", es: "es/", fr: "fr/", ru: "ru/" };
+    const url = `https://ai-design-skills.linklyai.page/${prefixes[locale.code]}apple/ui-ux-pro-max`;
+    assert.ok(rows[2]?.endsWith(`| [${locale.viewPreview}](${url}) |`));
     assert.ok(rows[3]?.endsWith("| 10 |  |"));
   }
 });

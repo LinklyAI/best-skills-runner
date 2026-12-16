@@ -50,6 +50,14 @@ function installsCell(skill: DesignSkill): string {
   return shub ? `${shub} (SkillHub)` : "";
 }
 
+/** The catalog stores canonical English links. Keep the published path, including aliases. */
+function previewLink(url: string, locale: Locale): string {
+  const root = "https://ai-design-skills.linklyai.page/";
+  if (locale.code === "en" || !url.startsWith(root)) return url;
+  const prefix = locale.code === "zh" ? "zh-cn" : locale.code;
+  return root + prefix + "/" + url.slice(root.length);
+}
+
 export function renderBlock(data: DesignData, locale: Locale): string {
   const sections = data.lists
     .map((slug) => ({
@@ -72,7 +80,7 @@ export function renderBlock(data: DesignData, locale: Locale): string {
     for (const skill of s.skills) {
       const desc = skill.description[locale.code as Lang] ?? skill.description.en ?? "";
       const service = skill.service ? locale.service : "";
-      const preview = skill.preview ? `[${locale.viewPreview}](${skill.preview})` : "";
+      const preview = skill.preview ? `[${locale.viewPreview}](${previewLink(skill.preview, locale)})` : "";
       out.push(`| [${cell(skill.name)}](${skill.url}) | ${cell(desc + service)} | ${compact(skill.stars) ?? ""} | ${installsCell(skill)} | ${skill.score == null ? "" : Math.round(skill.score)} | ${preview} |`);
     }
     out.push("");
